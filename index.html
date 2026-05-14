@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ thống Ôn luyện Carboxylic Acid</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .glass-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border: 1px solid rgba(226, 232, 240, 1); }
+        .option-btn { transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo } = React;
+
+        const QUESTIONS = [
+            {
+                id: 1,
+                q: "Hợp chất nào sau đây là carboxylic acid?",
+                options: [
+                    { text: "CH3CHO", isCorrect: false, rationale: "Đây là aldehyde (nhóm -CHO)." },
+                    { text: "CH3COOH", isCorrect: true, rationale: "Phân tử có nhóm carboxyl (-COOH) đặc trưng." },
+                    { text: "CH3COCH3", isCorrect: false, rationale: "Đây là ketone (nhóm -CO-)." },
+                    { text: "CH3OH", isCorrect: false, rationale: "Đây là alcohol (nhóm -OH)." }
+                ],
+                hint: "Carboxylic acid đặc trưng bởi nhóm chức -COOH."
+            },
+            {
+                id: 2,
+                q: "Tên theo danh pháp thay thế của acid có công thức HCOOH là gì?",
+                options: [
+                    { text: "Formic acid", isCorrect: false, rationale: "Đây là tên thông thường." },
+                    { text: "Methanoic acid", isCorrect: true, rationale: "Acid 1C: methane + oic acid." },
+                    { text: "Ethanoic acid", isCorrect: false, rationale: "Ethanoic acid có 2C (CH3COOH)." },
+                    { text: "Acetic acid", isCorrect: false, rationale: "Đây là tên thông thường của CH3COOH." }
+                ],
+                hint: "Acid có 1 nguyên tử Carbon."
+            },
+            {
+                id: 3,
+                q: "Công thức tổng quát của carboxylic acid no, đơn chức, mạch hở là gì?",
+                options: [
+                    { text: "CnH2nO2 (n ≥ 1)", isCorrect: true, rationale: "Đúng, vì có 1 liên kết pi trong nhóm -COOH." },
+                    { text: "CnH2n+2O2 (n ≥ 1)", isCorrect: false, rationale: "Dư hydrogen, không phù hợp." },
+                    { text: "CnH2n-2O2 (n ≥ 3)", isCorrect: false, rationale: "Đây thường là acid không no hoặc 2 chức." },
+                    { text: "CnH2n+1COOH (n ≥ 1)", isCorrect: false, rationale: "Sai điều kiện n (đúng phải là n ≥ 0)." }
+                ],
+                hint: "Chứa 1 liên kết đôi C=O trong nhóm chức."
+            },
+            {
+                id: 4,
+                q: "Tên gọi của acid CH3CH2COOH theo danh pháp thay thế là:",
+                options: [
+                    { text: "Ethanoic acid", isCorrect: false, rationale: "Phân tử này có 3 carbon." },
+                    { text: "Propanoic acid", isCorrect: true, rationale: "Mạch 3C tương ứng với propane." },
+                    { text: "Butanoic acid", isCorrect: false, rationale: "Butanoic acid có 4 carbon." },
+                    { text: "Propionic acid", isCorrect: false, rationale: "Đây là tên thông thường." }
+                ],
+                hint: "Đếm tổng số C bao gồm cả C trong nhóm -COOH."
+            },
+            {
+                id: 5,
+                q: "Nhiệt độ sôi của carboxylic acid cao hơn alcohol có cùng số C vì:",
+                options: [
+                    { text: "Phân tử khối lớn hơn", isCorrect: false, rationale: "Phân tử khối chỉ là yếu tố phụ." },
+                    { text: "Liên kết hydrogen giữa các acid bền hơn alcohol", isCorrect: true, rationale: "Acid tạo liên kết hydrogen dạng dimer bền vững." },
+                    { text: "Tính acid mạnh", isCorrect: false, rationale: "Tính acid không quyết định nhiệt độ sôi." },
+                    { text: "Độ tan tốt hơn", isCorrect: false, rationale: "Đây là hai tính chất khác nhau." }
+                ],
+                hint: "Xem xét cấu trúc liên kết hydrogen liên phân tử."
+            },
+            {
+                id: 6,
+                q: "Dung dịch acetic acid phản ứng được với chất nào sinh ra khí H2?",
+                options: [
+                    { text: "NaOH", isCorrect: false, rationale: "Tạo muối và nước." },
+                    { text: "Na2CO3", isCorrect: false, rationale: "Sinh khí CO2." },
+                    { text: "Mg", isCorrect: true, rationale: "Kim loại trước H giải phóng khí H2." },
+                    { text: "Cu", isCorrect: false, rationale: "Cu đứng sau H trong dãy hoạt động." }
+                ],
+                hint: "Kim loại hoạt động mạnh phản ứng với acid giải phóng H2."
+            },
+            {
+                id: 7,
+                q: "Thứ tự độ tan trong nước giảm dần của (1) Methanoic, (2) Ethanoic, (3) Propanoic acid là:",
+                options: [
+                    { text: "(1) > (2) > (3)", isCorrect: true, rationale: "Mạch C càng dài, tính kị nước càng tăng." },
+                    { text: "(3) > (2) > (1)", isCorrect: false, rationale: "Ngược quy luật." },
+                    { text: "(2) > (1) > (3)", isCorrect: false, rationale: "Methanoic acid tan vô hạn và tốt nhất." },
+                    { text: "(1) > (3) > (2)", isCorrect: false, rationale: "Thứ tự không logic." }
+                ],
+                hint: "Gốc hydrocarbon càng lớn thì độ tan càng giảm."
+            },
+            {
+                id: 8,
+                q: "Sản phẩm của phản ứng giữa CH3COOH và C2H5OH (xt H2SO4 đặc, t°) là:",
+                options: [
+                    { text: "Methyl ethanoate", isCorrect: false, rationale: "Cần dùng methanol." },
+                    { text: "Ethyl ethanoate", isCorrect: true, rationale: "Sản phẩm ester hóa từ acetic acid và ethanol." },
+                    { text: "Ethyl methanoate", isCorrect: false, rationale: "Cần dùng methanoic acid." },
+                    { text: "Diethyl ether", isCorrect: false, rationale: "Đây là sp tách nước alcohol ở 140 độ." }
+                ],
+                hint: "Phản ứng ester hóa."
+            },
+            {
+                id: 9,
+                q: "Tên của acid có cấu tạo CH3-CH(CH3)-COOH là:",
+                options: [
+                    { text: "2-methylpropanoic acid", isCorrect: true, rationale: "Mạch chính 3C, nhánh methyl ở C số 2." },
+                    { text: "Butanoic acid", isCorrect: false, rationale: "Mạch chính chỉ có 3C." },
+                    { text: "Isobutanoic acid", isCorrect: false, rationale: "Tên bán hệ thống." },
+                    { text: "2-methylbutanoic acid", isCorrect: false, rationale: "Mạch chính không đủ 4C." }
+                ],
+                hint: "Đánh số từ C của -COOH."
+            },
+            {
+                id: 10,
+                q: "Thuốc thử dùng để phân biệt ethanoic acid và ethanol?",
+                options: [
+                    { text: "Dung dịch NaCl", isCorrect: false, rationale: "Không hiện tượng." },
+                    { text: "Quỳ tím", isCorrect: true, rationale: "Acid làm quỳ hóa đỏ, ethanol không đổi màu." },
+                    { text: "Dung dịch NaOH", isCorrect: false, rationale: "Không có hiện tượng quan sát được bằng mắt." },
+                    { text: "Kim loại Na", isCorrect: false, rationale: "Cả hai đều sinh bọt khí H2." }
+                ],
+                hint: "Sử dụng tính acid."
+            },
+            {
+                id: 11,
+                q: "Để trung hòa 10g dd CH3COOH 6%, cần bao nhiêu ml dd NaOH 0,1M?",
+                options: [
+                    { text: "10 ml", isCorrect: false, rationale: "Sai số mol." },
+                    { text: "100 ml", isCorrect: true, rationale: "n_acid = 0.01 mol => V_NaOH = 0.1L = 100ml." },
+                    { text: "60 ml", isCorrect: false, rationale: "Tính toán sai." },
+                    { text: "200 ml", isCorrect: false, rationale: "Gấp đôi lượng cần." }
+                ],
+                hint: "n = m_ct / M."
+            },
+            {
+                id: 12,
+                q: "Sắp xếp theo chiều tăng dần tính acid: (1) CH3COOH, (2) ClCH2COOH, (3) Cl2CHCOOH.",
+                options: [
+                    { text: "(1) < (2) < (3)", isCorrect: true, rationale: "Nguyên tử Cl hút e làm tăng tính acid." },
+                    { text: "(3) < (2) < (1)", isCorrect: false, rationale: "Ngược ảnh hưởng nhóm hút e." },
+                    { text: "(2) < (1) < (3)", isCorrect: false, rationale: "CH3- là nhóm đẩy e làm giảm tính acid." },
+                    { text: "(1) < (3) < (2)", isCorrect: false, rationale: "Càng nhiều Cl hút e tính acid càng mạnh." }
+                ],
+                hint: "Nhóm hút electron làm tăng độ phân cực liên kết O-H."
+            },
+            {
+                id: 13,
+                q: "Acid nào có trong quả chanh tạo vị chua đặc trưng?",
+                options: [
+                    { text: "Oxalic acid", isCorrect: false, rationale: "Có nhiều trong khế, me." },
+                    { text: "Citric acid", isCorrect: true, rationale: "Thành phần chính của các quả chi Cam chanh." },
+                    { text: "Tartaric acid", isCorrect: false, rationale: "Có nhiều trong nho." },
+                    { text: "Lactic acid", isCorrect: false, rationale: "Có trong sữa chua." }
+                ],
+                hint: "Liên quan đến tên khoa học Citrus."
+            },
+            {
+                id: 14,
+                q: "Phản ứng chứng minh carboxylic acid mạnh hơn carbonic acid (H2CO3)?",
+                options: [
+                    { text: "RCOOH + NaOH", isCorrect: false, rationale: "Chỉ chứng minh tính acid chung." },
+                    { text: "2RCOOH + Na2CO3 -> 2RCOONa + H2O + CO2", isCorrect: true, rationale: "Acid mạnh đẩy acid yếu ra khỏi muối." },
+                    { text: "RCOOH + Na", isCorrect: false, rationale: "Cả hai đều phản ứng được." },
+                    { text: "RCOONa + HCl", isCorrect: false, rationale: "Chứng minh HCl mạnh hơn RCOOH." }
+                ],
+                hint: "Tìm phản ứng giải phóng khí CO2."
+            },
+            {
+                id: 15,
+                q: "Dẫn xuất acid nào dùng làm chất kháng viêm (Aspirin)?",
+                options: [
+                    { text: "Benzoic acid", isCorrect: false, rationale: "Dùng bảo quản thực phẩm." },
+                    { text: "Salicylic acid", isCorrect: true, rationale: "Aspirin là acetylsalicylic acid." },
+                    { text: "Phthalic acid", isCorrect: false, rationale: "Dùng trong nhựa." },
+                    { text: "Adipic acid", isCorrect: false, rationale: "Dùng làm nylon-6,6." }
+                ],
+                hint: "Dẫn xuất của acid này phản ứng với acetic anhydride."
+            },
+            {
+                id: 16,
+                q: "Sp hữu cơ khi đun methanoic acid và ethanol (xt H2SO4 đặc)?",
+                options: [
+                    { text: "Ethyl ethanoate", isCorrect: false, rationale: "Gốc acid sai." },
+                    { text: "Methyl ethanoate", isCorrect: false, rationale: "Sai cả 2 gốc." },
+                    { text: "Ethyl methanoate", isCorrect: true, rationale: "Đúng gốc acid và gốc alcohol." },
+                    { text: "Methyl methanoate", isCorrect: false, rationale: "Gốc alcohol sai." }
+                ],
+                hint: "Tên ester = Tên gốc alcohol + tên gốc acid-ate."
+            },
+            {
+                id: 17,
+                q: "Acid nào có khả năng tham gia phản ứng tráng bạc?",
+                options: [
+                    { text: "Ethanoic acid", isCorrect: false, rationale: "Không có nhóm -CHO." },
+                    { text: "Methanoic acid", isCorrect: true, rationale: "Cấu tạo H-COOH chứa nhóm aldehyde." },
+                    { text: "Propanoic acid", isCorrect: false, rationale: "Không tráng bạc." },
+                    { text: "Acrylic acid", isCorrect: false, rationale: "Không tráng bạc." }
+                ],
+                hint: "Acid có 1 nguyên tử Carbon."
+            },
+            {
+                id: 18,
+                q: "Cho 3g ethanoic acid tác dụng ethanol dư, H=60%. m_ester thu được?",
+                options: [
+                    { text: "2,64 gam", isCorrect: true, rationale: "n=0.05. m_lt = 4.4g. m_tt = 4.4 * 0.6 = 2.64g." },
+                    { text: "4,40 gam", isCorrect: false, rationale: "Khối lượng lý thuyết (100%)." },
+                    { text: "3,00 gam", isCorrect: false, rationale: "Tính toán sai." },
+                    { text: "1,58 gam", isCorrect: false, rationale: "Tính toán sai." }
+                ],
+                hint: "m = n * M * H%."
+            },
+            {
+                id: 19,
+                q: "Chất nào có nhiệt độ sôi cao nhất?",
+                options: [
+                    { text: "CH3CHO", isCorrect: false, rationale: "Không liên kết hydrogen." },
+                    { text: "C2H5OH", isCorrect: false, rationale: "Liên kết H yếu hơn acid." },
+                    { text: "CH3COOH", isCorrect: true, rationale: "Liên kết H bền nhất." },
+                    { text: "C2H6", isCorrect: false, rationale: "Lực Van der Waals yếu nhất." }
+                ],
+                hint: "So sánh liên kết hydrogen giữa các nhóm chức."
+            },
+            {
+                id: 20,
+                q: "Tên theo danh pháp thay thế của CH2=CH-COOH là:",
+                options: [
+                    { text: "Prop-2-enoic acid", isCorrect: true, rationale: "Mạch 3C, nối đôi ở vị trí số 2 chuẩn IUPAC." },
+                    { text: "Acrylic acid", isCorrect: false, rationale: "Đây là tên thông thường." },
+                    { text: "Ethenecarboxylic acid", isCorrect: false, rationale: "Sai quy tắc thay thế." },
+                    { text: "Propanoic acid", isCorrect: false, rationale: "Đây là acid no." }
+                ],
+                hint: "Số chỉ vị trí liên kết đôi nằm trước 'ene'."
+            }
+        ];
+
+        const App = () => {
+            const [view, setView] = useState('start'); // start, quiz, result, teacher
+            const [studentName, setStudentName] = useState('');
+            const [currentIdx, setCurrentIdx] = useState(0);
+            const [score, setScore] = useState(0);
+            const [selectedOption, setSelectedOption] = useState(null);
+            const [teacherData, setTeacherData] = useState([]);
+            const [showHint, setShowHint] = useState(false);
+
+            useEffect(() => {
+                const data = JSON.parse(localStorage.getItem('quiz_results') || '[]');
+                setTeacherData(data);
+            }, [view]);
+
+            const startQuiz = () => {
+                if (studentName.trim()) setView('quiz');
+                else alert('Vui lòng nhập tên!');
+            };
+
+            const handleAnswer = (optionIdx) => {
+                if (selectedOption !== null) return;
+                setSelectedOption(optionIdx);
+                if (QUESTIONS[currentIdx].options[optionIdx].isCorrect) {
+                    setScore(s => s + 1);
+                }
+            };
+
+            const nextQuestion = () => {
+                if (currentIdx < QUESTIONS.length - 1) {
+                    setCurrentIdx(c => c + 1);
+                    setSelectedOption(null);
+                    setShowHint(false);
+                } else {
+                    finishQuiz();
+                }
+            };
+
+            const finishQuiz = () => {
+                const finalScore = score + (QUESTIONS[currentIdx].options[selectedOption].isCorrect ? 1 : 0);
+                const result = {
+                    name: studentName,
+                    score: finalScore,
+                    total: QUESTIONS.length,
+                    time: new Date().toLocaleString()
+                };
+                const newData = [...teacherData, result];
+                localStorage.setItem('quiz_results', JSON.stringify(newData));
+                setView('result');
+            };
+
+            const resetQuiz = () => {
+                setCurrentIdx(0);
+                setScore(0);
+                setSelectedOption(null);
+                setStudentName('');
+                setView('start');
+                setShowHint(false);
+            };
+
+            if (view === 'teacher') {
+                return (
+                    <div className="max-w-4xl mx-auto p-6">
+                        <div className="flex justify-between items-center mb-6">
+                            <h1 className="text-2xl font-bold text-slate-800">Bảng kết quả học sinh</h1>
+                            <button onClick={() => setView('start')} className="text-blue-600 hover:underline">Quay lại</button>
+                        </div>
+                        <div className="glass-card rounded-xl overflow-hidden shadow-sm">
+                            <table className="w-full text-left">
+                                <thead className="bg-slate-50 border-b">
+                                    <tr>
+                                        <th className="px-6 py-4 font-semibold text-slate-600">Tên học sinh</th>
+                                        <th className="px-6 py-4 font-semibold text-slate-600">Điểm số</th>
+                                        <th className="px-6 py-4 font-semibold text-slate-600">Thời gian làm bài</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {teacherData.map((res, i) => (
+                                        <tr key={i} className="border-b last:border-0 hover:bg-slate-50">
+                                            <td className="px-6 py-4">{res.name}</td>
+                                            <td className="px-6 py-4 font-bold text-blue-600">{res.score}/{res.total}</td>
+                                            <td className="px-6 py-4 text-slate-500">{res.time}</td>
+                                        </tr>
+                                    ))}
+                                    {teacherData.length === 0 && (
+                                        <tr><td colSpan="3" className="px-6 py-8 text-center text-slate-400">Chưa có dữ liệu</td></tr>
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
+                        <button 
+                            onClick={() => { if(confirm('Xóa sạch dữ liệu?')) { localStorage.clear(); setTeacherData([]); } }}
+                            className="mt-6 text-sm text-red-500 hover:text-red-700"
+                        >
+                            Xóa toàn bộ lịch sử
+                        </button>
+                    </div>
+                );
+            }
+
+            if (view === 'start') {
+                return (
+                    <div className="min-h-screen flex items-center justify-center p-4">
+                        <div className="glass-card p-8 rounded-2xl shadow-xl max-w-md w-full text-center">
+                            <div className="mb-6 inline-block p-4 bg-blue-50 text-blue-600 rounded-full">
+                                <i data-lucide="beaker" className="w-8 h-8"></i>
+                            </div>
+                            <h1 className="text-2xl font-bold text-slate-800 mb-2">Ôn tập Carboxylic Acid</h1>
+                            <p className="text-slate-500 mb-8">Hệ thống trắc nghiệm Hóa học 11-12</p>
+                            <input 
+                                type="text"
+                                placeholder="Nhập họ và tên học sinh..."
+                                className="w-full px-4 py-3 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 mb-4"
+                                value={studentName}
+                                onChange={(e) => setStudentName(e.target.value)}
+                            />
+                            <button 
+                                onClick={startQuiz}
+                                className="w-full bg-blue-600 text-white font-semibold py-3 rounded-lg hover:bg-blue-700 transition shadow-lg shadow-blue-200"
+                            >
+                                Bắt đầu làm bài
+                            </button>
+                            <button 
+                                onClick={() => setView('teacher')}
+                                className="mt-6 text-sm text-slate-400 hover:text-slate-600 transition"
+                            >
+                                Dành cho giáo viên
+                            </button>
+                        </div>
+                    </div>
+                );
+            }
+
+            if (view === 'result') {
+                return (
+                    <div className="min-h-screen flex items-center justify-center p-4">
+                        <div className="glass-card p-8 rounded-2xl shadow-xl max-w-md w-full text-center">
+                            <h1 className="text-3xl font-bold text-slate-800 mb-2">Hoàn thành!</h1>
+                            <p className="text-slate-500 mb-6">Kết quả của <b>{studentName}</b></p>
+                            <div className="text-5xl font-bold text-blue-600 mb-4">{score}/{QUESTIONS.length}</div>
+                            <p className="text-slate-600 mb-8">
+                                {score > 15 ? "Tuyệt vời! Bạn nắm rất vững kiến thức." : score > 10 ? "Khá tốt! Hãy xem lại các câu sai nhé." : "Bạn cần ôn tập kỹ hơn về phần này."}
+                            </p>
+                            <button 
+                                onClick={resetQuiz}
+                                className="w-full bg-slate-800 text-white font-semibold py-3 rounded-lg hover:bg-slate-900 transition"
+                            >
+                                Làm lại từ đầu
+                            </button>
+                        </div>
+                    </div>
+                );
+            }
+
+            const currentQ = QUESTIONS[currentIdx];
+
+            return (
+                <div className="max-w-2xl mx-auto py-12 px-4">
+                    <div className="flex justify-between items-end mb-4">
+                        <div>
+                            <span className="text-blue-600 font-bold">Câu {currentIdx + 1}</span>
+                            <span className="text-slate-400"> / {QUESTIONS.length}</span>
+                        </div>
+                        <div className="text-sm text-slate-500">Học sinh: <b>{studentName}</b></div>
+                    </div>
+                    
+                    <div className="w-full bg-slate-200 h-2 rounded-full mb-8 overflow-hidden">
+                        <div 
+                            className="bg-blue-500 h-full transition-all duration-500" 
+                            style={{width: `${((currentIdx + 1) / QUESTIONS.length) * 100}%`}}
+                        ></div>
+                    </div>
+
+                    <div className="glass-card p-8 rounded-2xl shadow-sm mb-6">
+                        <h2 className="text-xl font-semibold text-slate-800 mb-8 leading-relaxed">
+                            {currentQ.q}
+                        </h2>
+
+                        <div className="space-y-3">
+                            {currentQ.options.map((opt, i) => {
+                                let style = "border-slate-200 hover:border-blue-300 hover:bg-blue-50";
+                                if (selectedOption !== null) {
+                                    if (opt.isCorrect) style = "bg-green-100 border-green-500 text-green-700";
+                                    else if (selectedOption === i) style = "bg-red-100 border-red-500 text-red-700";
+                                    else style = "opacity-50 border-slate-200";
+                                }
+                                
+                                return (
+                                    <button 
+                                        key={i}
+                                        onClick={() => handleAnswer(i)}
+                                        className={`option-btn w-full text-left p-4 rounded-xl border-2 font-medium flex items-start gap-3 ${style}`}
+                                    >
+                                        <span className="w-6 h-6 flex-shrink-0 flex items-center justify-center rounded-full border border-current text-xs">
+                                            {String.fromCharCode(65 + i)}
+                                        </span>
+                                        {opt.text}
+                                    </button>
+                                );
+                            })}
+                        </div>
+
+                        {selectedOption !== null && (
+                            <div className={`mt-6 p-4 rounded-lg border-l-4 ${currentQ.options[selectedOption].isCorrect ? 'bg-green-50 border-green-400' : 'bg-red-50 border-red-400'}`}>
+                                <p className="text-sm font-bold mb-1">Giải thích:</p>
+                                <p className="text-sm opacity-90">{currentQ.options[selectedOption].rationale}</p>
+                            </div>
+                        )}
+                    </div>
+
+                    <div className="flex justify-between items-center">
+                        <button 
+                            onClick={() => setShowHint(!showHint)}
+                            className="text-amber-600 text-sm font-medium hover:bg-amber-50 px-3 py-2 rounded-lg"
+                        >
+                            {showHint ? `Gợi ý: ${currentQ.hint}` : "Xem gợi ý"}
+                        </button>
+                        
+                        {selectedOption !== null && (
+                            <button 
+                                onClick={nextQuestion}
+                                className="bg-blue-600 text-white px-8 py-3 rounded-xl font-bold hover:bg-blue-700 shadow-lg shadow-blue-100 flex items-center gap-2"
+                            >
+                                {currentIdx === QUESTIONS.length - 1 ? 'Xem kết quả' : 'Câu tiếp theo'}
+                                <i data-lucide="arrow-right" className="w-5 h-5"></i>
+                            </button>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+        
+        // Khởi tạo Lucide icons
+        setTimeout(() => lucide.createIcons(), 100);
+    </script>
+</body>
+</html>
